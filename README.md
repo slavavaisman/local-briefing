@@ -1,5 +1,7 @@
 # Local Briefing
 
+[![tests](https://github.com/slavavaisman/local-briefing/actions/workflows/tests.yml/badge.svg)](https://github.com/slavavaisman/local-briefing/actions/workflows/tests.yml)
+
 A small local-first web app that remembers your city, fetches the day's local
 news, groups duplicate stories, ranks them by importance, and turns them into a
 short daily briefing.

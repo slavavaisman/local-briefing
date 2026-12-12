@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Today in {{ location.name }} · Local Briefing{% endblock %}
+
+{% block content %}
+<section class="briefing-head">
+  <p class="briefing-date">
+    <span>{{ (digest.digest_date if digest else today.date().isoformat())|fmt_date }}</span>
+    <span>{{ location.name }}</span>
+  </p>
+
+  <div class="briefing-intro">
+    <h1>Today in {{ location.city or location.name }}</h1>
+    <p class="dek">
+      {% if digest and digest.story_count %}
+        What matters locally, from {{ stats.feeds_ok|default(0) }} news sources.
+      {% else %}
+        A daily briefing of the stories that matter in {{ location.name }}.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="briefing-actions">
+    {% if digest and digest.story_count %}
+      <p class="updated">Updated {{ digest.generated_at|fmt_time }}</p>
+    {% endif %}
+    <form method="post" action="/refresh">
+      <button class="button" type="submit" {% if refreshing %}disabled{% endif %}>
+        {% if refreshing %}<span class="spinner" aria-hidden="true"></span> Refreshing{% else %}Refresh briefing{% endif %}
+      </button>
+    </form>
+  </div>
+</section>
+
+{% if error and not refreshing %}
+  <div class="banner banner-error" role="alert">
+    <strong>The last refresh had a problem.</strong> {{ error }}
+    <span class="banner-hint">The briefing below may be from an earlier run.</span>
+  </div>
+{% endif %}
+
+{% if refreshing %}
+  <div class="banner banner-info" data-refresh-poll="1">
+    <span class="spinner" aria-hidden="true"></span>
+    {% if digest and digest.story_count %}Updating today's briefing with the latest stories.{% else %}Fetching the latest news for {{ location.name }}.{% endif %}
+  </div>
+{% endif %}
+
+{% if digest and top %}
+  <div class="frontpage">
+    <article class="lead-story">
+      <p class="kicker">{{ top[0].category }}</p>
+      <h2 class="lead-title">
+        <a href="{{ top[0].url }}" target="_blank" rel="noopener">{{ top[0].headline }}</a>
+      </h2>
+      {% if top[0].summary %}<p class="lead-summary">{{ top[0].summary }}</p>{% endif %}
+      <p class="story-meta">
+        {% if top[0].sources|length > 1 %}{{ top[0].sources|length }} sources{% elif top[0].sources %}{{ top[0].sources[0] }}{% else %}News{% endif %}
+        <span>{{ top[0].published_at|rel_time }}</span>
+      </p>
+      {% if top[0].links|length > 1 %}
+        <details class="related">
+          <summary>Related coverage ({{ top[0].links|length }})</summary>
+          <ul>
+            {% for link in top[0].links %}
+              <li>
+                <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.source or link.title }}</a>
+                <span class="link-title">{{ link.title }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+    </article>
+
+    {% if top|length > 1 %}
+      <aside class="rail" aria-label="Also today">
+        <h2 class="rail-title">Also today</h2>
+        <ol class="rail-list">
+          {% for story in top[1:] %}
+            <li>
+              <span class="rail-rank" aria-hidden="true">{{ loop.index + 1 }}</span>
+              <div class="rail-body">
+                <p class="kicker">{{ story.category }}</p>
+                <h3 class="rail-headline">
+                  <a href="{{ story.url }}" target="_blank" rel="noopener">{{ story.headline }}</a>
+                </h3>
+                <p class="story-meta">
+                  {% if story.sources|length > 1 %}{{ story.sources|length }} sources{% elif story.sources %}{{ story.sources[0] }}{% else %}News{% endif %}
+                  <span>{{ story.published_at|rel_time }}</span>
+                </p>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      </aside>
+    {% endif %}
+  </div>
+
+  {% for category, items in sections %}
+    <section class="news-section">
+      <header class="section-head">
+        <h2>{{ category }}</h2>
+        <span class="section-count">{{ items|length }} {{ 'story' if items|length == 1 else 'stories' }}</span>
+      </header>
+      <div class="section-grid">
+        {% for story in items %}
+          {% include "partials/story_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+
+  <p class="digest-foot">
+    {{ digest.article_count }} articles checked, {{ digest.source_count }} sources.
+    <a href="/settings">Review sources and settings</a>
+  </p>
+
+{% elif refreshing %}
+  <div class="skeleton-grid" aria-hidden="true">
+    {% for _ in range(4) %}
+      <div class="skeleton-block">
+        <span class="skeleton skeleton-kicker"></span>
+        <span class="skeleton skeleton-title"></span>
+        <span class="skeleton skeleton-title short"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line"></span>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="loading-note">The first briefing takes a few seconds while we gather today's stories.</p>
+
+{% elif digest %}
+  <div class="empty-state">
+    <h2>A quiet day in {{ location.city or location.name }}</h2>
+    <p>No significant local stories turned up in the last 48 hours. Check back later or refresh to look again.</p>
+    <form method="post" action="/refresh">
+      <button class="button button-primary" type="submit">Refresh briefing</button>
+    </form>
+  </div>
+  <p class="digest-foot">
+    {{ digest.article_count }} articles checked, updated {{ digest.generated_at|fmt_time }}.
+    <a href="/settings">Review sources and settings</a>
+  </p>
+
+{% else %}
+  <div class="empty-state">
+    <h2>No briefing for today yet</h2>
+    <p>We couldn't build a briefing for {{ location.name }}. Check your internet connection, then try again.</p>
+    <form method="post" action="/refresh">
+      <button class="button button-primary" type="submit">Build today's briefing</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/app.js"></script>
+{% endblock %}

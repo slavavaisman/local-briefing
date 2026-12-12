@@ -1,0 +1,22 @@
+<article class="story">
+  <h3 class="story-title">
+    <a href="{{ story.url }}" target="_blank" rel="noopener">{{ story.headline }}</a>
+  </h3>
+  {% if story.summary %}<p class="story-summary">{{ story.summary }}</p>{% endif %}
+  <p class="story-meta">
+    {% if story.sources|length > 1 %}{{ story.sources|length }} sources{% elif story.sources %}{{ story.sources[0] }}{% else %}News{% endif %}
+    <span>{{ story.published_at|rel_time }}</span>
+  </p>
+  {% if story.links|length > 1 %}
+    <details class="related">
+      <summary>Related coverage ({{ story.links|length }})</summary>
+      <ul>
+        {% for link in story.links %}
+          <li>
+            <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.source or link.title }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</article>

@@ -1,0 +1,8 @@
+# Keep shell scripts runnable when checked out on Windows.
+* text=auto
+*.sh text eol=lf
+*.ps1 text eol=crlf
+
+# Do not let line-ending conversion touch bundled assets.
+*.woff2 binary
+*.png binary

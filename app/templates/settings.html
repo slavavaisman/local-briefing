@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Settings · Local Briefing{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Settings</p>
+  <h1>Preferences</h1>
+  <p class="dek">Everything is stored locally in <code>data/news.db</code>.</p>
+</section>
+
+{% if saved %}
+  <div class="banner banner-info">Settings saved.</div>
+{% endif %}
+
+<div class="settings-grid">
+  <section class="panel">
+    <h2>Your city</h2>
+    <p class="panel-lead">{{ location.display_name }}</p>
+    <p class="muted">Every news search is scoped to this place. Changing it clears the current briefing and builds a new one.</p>
+    <a class="button" href="/setup">Change location</a>
+  </section>
+
+  <section class="panel">
+    <h2>Daily refresh</h2>
+    <form method="post" action="/settings" class="inline-form">
+      <label for="refresh_hour">Refresh at</label>
+      <select id="refresh_hour" name="refresh_hour">
+        {% for hour in hours %}
+          <option value="{{ hour }}" {% if hour == refresh_hour %}selected{% endif %}>{{ "%02d:00"|format(hour) }}</option>
+        {% endfor %}
+      </select>
+      <button class="button" type="submit">Save time</button>
+    </form>
+    <p class="muted">
+      Times use {{ timezone_name }}. The app also refreshes when opened if the briefing is more than a few hours old.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Actions</h2>
+    <div class="action-row">
+      <form method="post" action="/refresh">
+        <button class="button" type="submit">Refresh briefing now</button>
+      </form>
+      <form method="post" action="/settings/reset" onsubmit="return confirm('Delete all fetched stories and briefings? Your location and settings are kept.');">
+        <button class="button button-danger" type="submit">Clear briefing history</button>
+      </form>
+    </div>
+    {% if digest %}
+      <p class="muted">
+        Latest briefing: {{ digest.digest_date|fmt_date }}, generated {{ digest.generated_at|fmt_time }}.
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="panel panel-wide">
+    <h2>News sources</h2>
+    <p class="muted">Results from the last refresh. One blocked feed never stops the others.</p>
+    <div class="table-scroll">
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col">Status</th>
+            <th scope="col">Stories</th>
+            <th scope="col">Checked</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for source in sources %}
+            <tr>
+              <td>
+                {{ source.name }}
+                {% if source.error %}<div class="err">{{ source.error }}</div>{% endif %}
+              </td>
+              <td><span class="dot {{ 'ok' if source.status == 'ok' else 'bad' }}"></span>{{ source.status }}</td>
+              <td>{{ source.item_count }}</td>
+              <td>{{ source.checked_at|fmt_time }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="muted">No source data yet. Refresh the briefing first.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

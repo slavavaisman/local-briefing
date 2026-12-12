@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Choose a location · Local Briefing{% endblock %}
+
+{% block content %}
+<section class="setup-layout">
+  <div class="setup-intro">
+    <p class="kicker">Set your city</p>
+    <h1>Where should we look for news?</h1>
+    <p class="lead-copy">
+      Pick a city or suburb once. Local Briefing gathers the day's local
+      headlines, combines duplicate stories, and leaves you a short reading
+      list. Change it whenever you like.
+    </p>
+
+    <ol class="steps">
+      <li>
+        <span class="step-num" aria-hidden="true">1</span>
+        <div>
+          <h2>Pick a place</h2>
+          <p>Search for a city, suburb, or region. The name is stored on this computer.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num" aria-hidden="true">2</span>
+        <div>
+          <h2>We gather and sort</h2>
+          <p>Headlines come in from local news sources. The same story from several outlets becomes one.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num" aria-hidden="true">3</span>
+        <div>
+          <h2>Read the briefing</h2>
+          <p>Open it any time, refresh it when you want, or let it rebuild each morning.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="setup-panel">
+    {% if error %}
+      <div class="banner banner-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/setup" id="location-form" class="location-form">
+      <label class="label" for="location-input">Location</label>
+      <div class="autocomplete">
+        <input
+          id="location-input"
+          name="query"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Brisbane, Australia"
+          value="{{ location.display_name if location else '' }}"
+          data-original="{{ location.display_name if location else '' }}"
+          required
+        >
+        <div id="suggestions" class="suggestions" hidden></div>
+      </div>
+
+      <input type="hidden" name="display_name" id="field-display" data-loc-field value="{{ location.display_name if location else '' }}">
+      <input type="hidden" name="city" id="field-city" data-loc-field value="{{ location.city if location else '' }}">
+      <input type="hidden" name="state" id="field-state" data-loc-field value="{{ location.state if location else '' }}">
+      <input type="hidden" name="country" id="field-country" data-loc-field value="{{ location.country if location else '' }}">
+      <input type="hidden" name="lat" id="field-lat" data-loc-field value="{{ location.lat if location else '' }}">
+      <input type="hidden" name="lon" id="field-lon" data-loc-field value="{{ location.lon if location else '' }}">
+
+      <p class="selected-note" id="selected-note">
+        {% if location %}Currently set to <strong>{{ location.display_name }}</strong>.{% endif %}
+      </p>
+
+      <button class="button button-primary" type="submit">Save location</button>
+    </form>
+
+    <p class="fineprint">
+      Stored in <code>data/news.db</code> on this computer. No account, no tracking.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/app.js"></script>
+{% endblock %}

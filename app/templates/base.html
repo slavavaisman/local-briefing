@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Local Briefing{% endblock %}</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A daily briefing of local news, gathered and summarised on your computer.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the briefing</a>
+
+  <header class="site-header">
+    <div class="wrap masthead">
+      <a class="brand" href="/" aria-label="Local Briefing home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="presentation">
+            <rect width="32" height="32" fill="currentColor"></rect>
+            <path d="M4 21c4.2-5.6 7.3 1.8 11.4-3.4S22.6 19 28 13.5" fill="none" stroke="var(--paper)" stroke-width="2"></path>
+            <path d="M4 25.5c4.2-5.6 7.3 1.8 11.4-3.4S22.6 23.5 28 18" fill="none" stroke="var(--paper)" stroke-width="1" opacity=".55"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Local Briefing</span>
+      </a>
+      <nav class="masthead-nav" aria-label="Main">
+        {% if location %}
+          <a class="place-link" href="/settings" title="{{ location.display_name }}">{{ location.city or location.name }}<span class="place-state">{% if location.state %}, {{ location.state }}{% endif %}</span></a>
+          <a class="nav-link" href="/settings">Settings</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="river-rule" aria-hidden="true">
+      <svg viewBox="0 0 1200 20" preserveAspectRatio="none">
+        <path d="M0 12C82 4 158 17 246 9s170-8 268 3 168 10 285 2 190-10 281 1 126 7 120 5" fill="none" stroke="var(--accent)" stroke-width="1.4"></path>
+        <path d="M0 17c120-8 221 5 338-2s216-7 340 2 212 8 322 0 157-6 200-2" fill="none" stroke="var(--lilac)" stroke-width="1" opacity=".55"></path>
+      </svg>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer-brand">Local Briefing{% if location %}, {{ location.name }}{% endif %}</p>
+      <p class="footer-copy">Headlines link to the original publishers. Everything stays on this computer.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
